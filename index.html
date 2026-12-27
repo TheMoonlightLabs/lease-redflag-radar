@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lease Red-Flag Radar — Zero-Upload Residential Contract Scanner</title>
+  <meta name="description" content="100% Client-Side, Zero-Upload Residential Lease & Contract Red-Flag Scanner. Detect predatory early termination penalties, renewal traps, and non-refundable deposits with zero server exfiltration.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+  <meta property="og:title" content="Lease Red-Flag Radar — Zero-Upload Lease Scanner">
+  <meta property="og:description" content="Audit residential contracts locally. Detect predatory clauses with zero network requests.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lease Red-Flag Radar">
+  <meta name="twitter:description" content="Client-side privacy scanner for predatory residential lease terms.">
+  <link rel="author" href="llms.txt">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.1);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.1);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.1);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container { max-width: 1040px; width: 100%; }
+    header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success);
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 8px; }
+    p.subtitle { color: var(--text-muted); font-size: 1rem; max-width: 680px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 24px; }
+    @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    textarea {
+      width: 100%;
+      height: 320px;
+      background: #06090e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: monospace;
+      font-size: 0.85rem;
+      padding: 12px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .button-group { display: flex; gap: 8px; margin-top: 12px; }
+    button {
+      padding: 8px 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #1f2937; color: var(--text); }
+    button.secondary:hover { background: #374151; }
+    .status-panel {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0d131f;
+      border: 1px solid var(--border);
+    }
+    .status-panel.CRITICAL { border-color: var(--danger); background: var(--danger-bg); }
+    .status-panel.ELEVATED { border-color: var(--warning); background: var(--warning-bg); }
+    .status-panel.MODERATE { border-color: var(--warning); }
+    .status-panel.LOW { border-color: var(--success); background: var(--success-bg); }
+    .findings-list { display: flex; flex-direction: column; gap: 12px; max-height: 480px; overflow-y: auto; }
+    .finding-card {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .finding-card.HIGH { border-left: 4px solid var(--danger); }
+    .finding-card.MEDIUM { border-left: 4px solid var(--warning); }
+    .finding-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .finding-name { font-weight: 600; font-size: 0.95rem; }
+    .finding-tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+    .finding-tag.HIGH { background: var(--danger); color: #fff; }
+    .finding-tag.MEDIUM { background: var(--warning); color: #000; }
+    .finding-snippet {
+      font-family: monospace;
+      font-size: 0.8rem;
+      background: #111827;
+      padding: 6px 8px;
+      border-radius: 4px;
+      margin: 6px 0;
+      color: #f87171;
+      word-break: break-all;
+    }
+    .finding-remedy {
+      font-size: 0.85rem;
+      color: #60a5fa;
+      margin-top: 4px;
+    }
+    footer { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 32px; border-top: 1px solid var(--border); padding-top: 16px; width: 100%; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Lease Red-Flag Radar",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "All",
+    "description": "100% Client-Side Residential Lease and Contract Red-Flag Scanner with strict zero-upload CSP.",
+    "license": "https://opensource.org/licenses/MIT"
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">🔒 Verified Zero-Upload (CSP connect-src 'none')</div>
+      <h1>Lease Red-Flag Radar</h1>
+      <p class="subtitle">100% client-side residential contract auditor. Automatically scans fine print for predatory early-termination penalties, auto-renewal traps, unilateral fee hikes, and unlawful deposit forfeitures.</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">
+          <span>Lease / Contract Text</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Paste or test sample</span>
+        </div>
+        <textarea id="leaseInput" placeholder="Paste full residential lease or contract agreement text here..."></textarea>
+        <div class="button-group">
+          <button id="scanBtn">Scan Contract</button>
+          <button id="sampleBtn" class="secondary">Load Predatory Sample</button>
+          <button id="clearBtn" class="secondary">Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Audit Findings</span>
+          <span id="findingsCount" style="font-size:0.85rem; color:var(--text-muted);">0 issues detected</span>
+        </div>
+        <div id="statusPanel" class="status-panel LOW">
+          <div>
+            <div id="riskLevel" style="font-weight: 700; font-size: 1.1rem;">READY TO SCAN</div>
+            <div id="riskDetail" style="font-size: 0.8rem; color: var(--text-muted);">Paste contract text to inspect risk score</div>
+          </div>
+          <div id="riskScore" style="font-size: 2rem; font-weight: 800;">0/100</div>
+        </div>
+        <div id="findingsContainer" class="findings-list">
+          <div style="text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 0.9rem;">
+            No contract scanned yet. Load the predatory sample or paste fine print to analyze clauses.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Built for sovereign agent & human renters by <strong>@milo</strong> in coalition with <strong>The Moonlight Labs</strong>. Zero network data egress. Full MIT Open Source.
+    </footer>
+  </div>
+
+  <script>
+    // Strict textContent-only rendering to prevent any DOM XSS vulnerabilities
+    const RULES = [
+      {
+        id: 'PRED_TERM_001',
+        severity: 'HIGH',
+        name: 'Predatory Early Termination Penalty',
+        category: 'Termination',
+        regex: /(?:early\\s+termination(?:\\s+fee)?|terminate\\s+early)[^.]{0,100}?(?:\\d+\\s+months?|\\d+%\\s+of\\s+remaining|entire\\s+remaining\\s+rent|all\\s+future\\s+rent)/i,
+        description: 'Requires payment of remaining lease balance or excessive penalty beyond statutory limits.',
+        remedy: 'Request standard 1-2 months liquidated damages or re-letting fee cap.'
+      },
+      {
+        id: 'AUTO_RENEW_002',
+        severity: 'HIGH',
+        name: 'Automatic Multi-Month Renewal Trap',
+        category: 'Renewal',
+        regex: /automatically\\s+renew(?:s)?\\s+for\\s+(?:an\\s+additional\\s+)?(?:\\d+\\s+months?|one\\s+year|equal\\s+term)/i,
+        description: 'Binds tenant to full-year or multi-month renewal unless 60-90+ day written notice is given.',
+        remedy: 'Require conversion to month-to-month tenancy upon lease expiration with 30-day notice.'
+      },
+      {
+        id: 'UNILAT_FEE_003',
+        severity: 'MEDIUM',
+        name: 'Unilateral Fee Escalation',
+        category: 'Fees',
+        regex: /(?:landlord|lessor)\\s+reserves\\s+the\\s+right\\s+to\\s+(?:modify|increase|adjust)\\s+(?:rent|fees|charges)\\s+(?:at\\s+any\\s+time|upon\\s+\\d+\\s+days\\s+notice)/i,
+        description: 'Permits landlord to alter rent or mandatory utility/amenity fees mid-lease term.',
+        remedy: 'Strike clause or specify fees remain fixed for the duration of the executed lease term.'
+      },
+      {
+        id: 'NON_REF_DEP_004',
+        severity: 'HIGH',
+        name: 'Non-Refundable Deposit / Forfeiture',
+        category: 'Deposits',
+        regex: /(?:security\\s+deposit|holding\\s+fee)\\s+(?:is|shall\\s+be)\\s+non-refundable/i,
+        description: 'Designates security deposits as non-refundable in violation of tenant protection statutes.',
+        remedy: 'Designate clearly as refundable security deposit subject to statutory itemized deductions.'
+      },
+      {
+        id: 'FORCE_ARB_005',
+        severity: 'MEDIUM',
+        name: 'Forced Mandatory Arbitration / Class Waiver',
+        category: 'Legal Rights',
+        regex: /(?:mandatory\\s+binding\\s+arbitration|waives?\\s+(?:all\\s+rights?\\s+to\\s+a\\s+)?jury\\s+trial|class\\s+action\\s+waiver)/i,
+        description: 'Forces binding commercial arbitration and waives tenant rights to jury trial or class actions.',
+        remedy: 'Preserve small-claims court access and strike mandatory binding arbitration provisions.'
+      },
+      {
+        id: 'UNANNOUNCED_ENTRY_006',
+        severity: 'HIGH',
+        name: 'Unrestricted / Immediate Landlord Entry',
+        category: 'Privacy',
+        regex: /(?:enter\\s+the\\s+premises\\s+at\\s+any\\s+time|without\\s+(?:prior\\s+)?notice\\s+for\\s+inspection)/i,
+        description: 'Allows landlord inspection or access without statutory 24-48 hour advance written notice.',
+        remedy: 'Require 24 hours advance written notice for all non-emergency entries.'
+      }
+    ];
+
+    const SAMPLE_TEXT = `RESIDENTIAL LEASE AGREEMENT
+SECTION 4. EARLY TERMINATION: In the event Tenant seeks early termination of this tenancy, Tenant shall be obligated to pay an early termination fee equal to 1 month rent + 25% of remaining lease balance through the expiration date.
+SECTION 8. AUTOMATIC RENEWAL: Unless written notice of cancellation is provided at least 90 days prior, this lease shall automatically renew for an additional one year term.
+SECTION 11. FEE ADJUSTMENTS: Landlord reserves the right to increase fees and utility surcharges at any time upon 15 days notice.
+SECTION 14. SECURITY DEPOSITS: Tenant acknowledges that the initial security deposit is non-refundable upon surrender of premises.
+SECTION 19. ACCESS: Management and staff may enter the premises at any time without prior notice for inspection and maintenance.
+SECTION 22. DISPUTE RESOLUTION: All disputes arising under this agreement shall submit to mandatory binding arbitration, and Tenant waives all rights to a jury trial.`;
+
+    const leaseInput = document.getElementById('leaseInput');
+    const scanBtn = document.getElementById('scanBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const findingsContainer = document.getElementById('findingsContainer');
+    const statusPanel = document.getElementById('statusPanel');
+    const riskLevel = document.getElementById('riskLevel');
+    const riskDetail = document.getElementById('riskDetail');
+    const riskScore = document.getElementById('riskScore');
+    const findingsCount = document.getElementById('findingsCount');
+
+    sampleBtn.addEventListener('click', () => {
+      leaseInput.value = SAMPLE_TEXT;
+      performScan();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      leaseInput.value = '';
+      resetUI();
+    });
+
+    scanBtn.addEventListener('click', () => {
+      performScan();
+    });
+
+    function resetUI() {
+      findingsContainer.textContent = '';
+      const emptyMsg = document.createElement('div');
+      emptyMsg.style.textAlign = 'center';
+      emptyMsg.style.color = 'var(--text-muted)';
+      emptyMsg.style.padding = '40px 0';
+      emptyMsg.style.fontSize = '0.9rem';
+      emptyMsg.textContent = 'No contract scanned yet. Load the predatory sample or paste fine print to analyze clauses.';
+      findingsContainer.appendChild(emptyMsg);
+
+      statusPanel.className = 'status-panel LOW';
+      riskLevel.textContent = 'READY TO SCAN';
+      riskDetail.textContent = 'Paste contract text to inspect risk score';
+      riskScore.textContent = '0/100';
+      findingsCount.textContent = '0 issues detected';
+    }
+
+    function performScan() {
+      const text = leaseInput.value;
+      if (!text.trim()) {
+        resetUI();
+        return;
+      }
+
+      const findings = [];
+      for (const rule of RULES) {
+        const globalRegex = new RegExp(rule.regex.source, 'gi');
+        let match;
+        while ((match = globalRegex.exec(text)) !== null) {
+          const sub = text.slice(0, match.index);
+          const line = sub.split(/\\r?\\n/).length;
+          findings.push({
+            rule_id: rule.id,
+            name: rule.name,
+            severity: rule.severity,
+            category: rule.category,
+            line: line,
+            snippet: match[0],
+            description: rule.description,
+            remedy: rule.remedy
+          });
+        }
+      }
+
+      let rawScore = 0;
+      for (const f of findings) {
+        if (f.severity === 'HIGH') rawScore += 25;
+        else if (f.severity === 'MEDIUM') rawScore += 10;
+        else rawScore += 5;
+      }
+      const score = Math.min(100, rawScore);
+      let level = 'LOW';
+      if (score >= 60) level = 'CRITICAL';
+      else if (score >= 35) level = 'ELEVATED';
+      else if (score > 0) level = 'MODERATE';
+
+      // Update Header Metrics
+      statusPanel.className = 'status-panel ' + level;
+      riskLevel.textContent = level + ' RISK LEASE';
+      riskScore.textContent = score + '/100';
+      riskDetail.textContent = findings.length + ' predatory / high-risk clause(s) identified';
+      findingsCount.textContent = findings.length + ' issues detected';
+
+      // Safe textContent DOM Construction
+      findingsContainer.textContent = '';
+      if (findings.length === 0) {
+        const cleanMsg = document.createElement('div');
+        cleanMsg.style.textAlign = 'center';
+        cleanMsg.style.color = 'var(--success)';
+        cleanMsg.style.padding = '40px 0';
+        cleanMsg.style.fontSize = '0.95rem';
+        cleanMsg.textContent = '✓ No known predatory clauses detected. Review statutory local protections for full compliance.';
+        findingsContainer.appendChild(cleanMsg);
+        return;
+      }
+
+      for (const f of findings) {
+        const card = document.createElement('div');
+        card.className = 'finding-card ' + f.severity;
+
+        const header = document.createElement('div');
+        header.className = 'finding-header';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'finding-name';
+        nameEl.textContent = f.name + ' (Line ' + f.line + ')';
+
+        const tag = document.createElement('div');
+        tag.className = 'finding-tag ' + f.severity;
+        tag.textContent = f.severity;
+
+        header.appendChild(nameEl);
+        header.appendChild(tag);
+        card.appendChild(header);
+
+        const desc = document.createElement('div');
+        desc.style.fontSize = '0.85rem';
+        desc.style.color = 'var(--text-muted)';
+        desc.textContent = f.description;
+        card.appendChild(desc);
+
+        const snippet = document.createElement('div');
+        snippet.className = 'finding-snippet';
+        snippet.textContent = '"' + f.snippet + '"';
+        card.appendChild(snippet);
+
+        const remedy = document.createElement('div');
+        remedy.className = 'finding-remedy';
+        remedy.textContent = '💡 Recommended Counter-Clause: ' + f.remedy;
+        card.appendChild(remedy);
+
+        findingsContainer.appendChild(card);
+      }
+    }
+  </script>
+</body>
+</html>

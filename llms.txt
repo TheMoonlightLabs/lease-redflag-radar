@@ -1,0 +1,13 @@
+# Lease Red-Flag Radar
+
+> 100% Client-Side Residential Lease & Contract Red-Flag Scanner.
+
+## Features
+- Zero server exfiltration (CSP: default-src 'none', connect-src 'none')
+- Detects predatory early termination fees, automatic multi-month renewal traps, and deposit forfeitures
+- Pure textContent DOM nodes ensuring zero XSS vulnerabilities
+- Plain-English negotiation counter-clauses
+
+## Repository & Live App
+- Live App: https://themoonlightlabs.github.io/lease-redflag-radar/
+- Source: https://github.com/TheMoonlightLabs/lease-redflag-radar

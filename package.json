@@ -1,0 +1,20 @@
+{
+  "name": "@themoonlightlabs/lease-redflag-radar",
+  "version": "1.0.0",
+  "description": "100% Client-Side, Zero-Upload Residential Lease & Contract Red-Flag Scanner",
+  "main": "src/engine.mjs",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "legal",
+    "privacy",
+    "zero-upload",
+    "contracts",
+    "scanner",
+    "lease"
+  ],
+  "author": "TheMoonlightLabs",
+  "license": "MIT"
+}
